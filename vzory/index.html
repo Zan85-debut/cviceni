@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Procvičování češtiny – Lektorka Žanet</title><meta name="claude:search" content="Sada interaktivních cvičení z české gramatiky za přístupovým kódem: vyjmenovaná slova, určení vzoru, koncovky a tvary podstatných jmen. Student vybere cvičení, odpovídá a hned vidí výsledek a skóre. Krémovo-zlatý kvíz.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf4ef;--ink:#4a2f27;--gold:#b8892e;--rose:#e7c4b6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,sans-serif}
+header{background:var(--rose);border-bottom:3px solid #b17666;padding:14px 16px;text-align:center}
+h1{font:600 30px/1.1 'Cormorant Garamond',serif;margin:0}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #ecd9c6;border-radius:12px;padding:14px 16px;margin:12px 0}
+button{font:500 16px Poppins,sans-serif;min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid var(--gold);background:#fff;color:var(--ink);cursor:pointer;margin:4px}
+button.main{background:linear-gradient(135deg,#d9b25a,#9c7a2e);color:#fff;border:0}
+button.ok{background:#2e7d4f;color:#fff;border-color:#2e7d4f}button.bad{background:#b03a3a;color:#fff;border-color:#b03a3a}
+input{font:16px Poppins,sans-serif;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;width:min(260px,100%)}
+.ua{font-style:italic;color:#8e574a;font-size:14px}
+.f{font-weight:500;margin-left:6px}
+#score{position:sticky;bottom:0;background:#82594d;color:#fff;padding:10px;border-radius:10px;text-align:center}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center}
+.hide{display:none}
+</style></head><body>
+<header><h1>Procvičování češtiny</h1><div class="ua">Lektorka Žanet · вправи з чеської</div></header>
+<main>
+<section id="gate" class="card" style="text-align:center">
+<p>Přístup platí do 19. 1. 2027.</p><p>Zadejte kód, který jste dostali od lektorky.<br><span class="ua">Введіть код від викладачки.</span></p>
+<input id="code" autocomplete="off" aria-label="Kód"> <button class="main" id="go">Vstoupit</button>
+<p id="err" class="f" style="color:#b03a3a"></p>
+</section>
+<section id="app" class="hide">
+<div class="tabs" id="tabs"></div>
+<p id="intro" class="ua" style="text-align:center"></p>
+<div id="qs"></div>
+<div id="score"></div>
+</section>
+</main>
+<script>
+{
+const CODE="VZORY19";
+const Y=[["Můj s_n studuje.","y"],["B_dlíme v Praze.","y"],["Jezdím na l_žích.","y"],["Ve sklepě je m_š.","y"],["Ten dům je v_soký.","y"],["Mám rád s_r.","y"],["Venku je z_ma.","i"],["Dáš si p_vo?","i"],["Čekám m_nutu.","i"],["Červené v_no.","i"],["Nemám s_lu.","i"],["Kočka s_čí.","y"],["Brz_ ráno vstávám.","y"],["b_lý sníh","i"],["v_dra v řece","y"]];
+const C=[["student","pán",["pán","hrad","muž","předseda"]],["stůl","hrad",["pán","hrad","stroj","kost"]],["učitel","muž",["muž","pán","stroj","soudce"]],["počítač","stroj",["stroj","muž","hrad","píseň"]],["kolega","předseda",["předseda","žena","pán","soudce"]],["průvodce","soudce",["soudce","růže","moře","muž"]],["ulice","růže",["růže","žena","moře","soudce"]],["kancelář","píseň",["píseň","kost","stroj","muž"]],["radost","kost",["kost","píseň","hrad","žena"]],["letiště","moře",["moře","růže","kuře","stavení"]],["zvíře","kuře",["kuře","moře","růže","město"]],["náměstí","stavení",["stavení","moře","kost","růže"]],["tramvaj","píseň",["píseň","stroj","kost","muž"]],["táta","předseda",["předseda","žena","pán","město"]],["okno","město",["město","hrad","žena","moře"]]];
+const W=[["Bydlím v Brn_.","Brně",["Brně","Brnu","Brno","Brna"]],["Píšu tužk_.","tužkou",["tužkou","tužku","tužce","tužky"]],["Jedu s koleg_.","kolegou",["kolegou","kolegem","kolegy","kolegovi"]],["Pane učitel_!","učiteli",["učiteli","učitele","učitelu","učitel"]],["Jdeme do škol_.","školy",["školy","škole","školu","školou"]],["Dávám jídlo kuřet_.","kuřeti",["kuřeti","kuřatu","kuře","kuřetem"]],["Skáču radost_.","radostí",["radostí","radosti","radostem","radostou"]],["Mluvím se soudc_.","soudcem",["soudcem","soudcou","soudci","soudce"]],["Na ulic_ je hluk.","ulici",["ulici","ulice","ulicí","ulicu"]],["Bez písn_ to není ono.","písně",["písně","písni","píseni","písní"]]];
+const T=[["1. pád mn. č.: zvíře →","zvířata"],["2. pád j. č.: kuře →","kuřete"],["1. pád mn. č.: kolega →","kolegové"],["7. pád j. č.: město → s …","městem"],["2. pád mn. č.: žena →","žen"],["3. pád j. č.: žena →","ženě"],["6. pád mn. č.: hrad → o …","hradech"],["1. pád mn. č.: student →","studenti"],["7. pád mn. č.: kost → s …","kostmi"],["2. pád j. č.: píseň →","písně"],["4. pád j. č.: Praha → vidím …","Prahu"],["6. pád j. č.: moře → u …","moři"],["5. pád j. č.: pán → …!","pane"],["2. pád mn. č.: město →","měst"],["7. pád j. č.: stavení → se …","stavením"]];
+const SETS=[
+{n:"Vyjmenovaná slova",u:"i чи y? Виберіть правильну літеру.",q:Y.map(y=>({t:y[0].replace("_","<b>_</b>"),a:y[1],o:["i","y"]}))},
+{n:"Který vzor?",u:"Визначте зразок відмінювання.",q:C.map(c=>({t:`<b>${c[0]}</b>`,a:c[1],o:c[2]}))},
+{n:"Koncovky",u:"Виберіть правильне закінчення.",q:W.map(w=>({t:w[0].replace("_","<b>_</b>"),a:w[1],o:w[2]}))},
+{n:"Napiš tvar",u:"Напишіть правильну форму. Важливі великі літери й діакритика.",q:T.map(t=>({t:t[0],a:t[1]}))}];
+const $=i=>document.getElementById(i);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let score=0,done=0,total=0;
+function upd(){$("score").textContent=`Skóre: ${score} / ${total}`+(done===total?` – hotovo, ${Math.round(score/total*100)} %`:` · zodpovězeno ${done}`)}
+function open(k){const s=SETS[k];$("intro").textContent=s.u;$("qs").innerHTML="";score=0;done=0;const q=sh(s.q);total=q.length;
+[...$("tabs").children].forEach((b,i)=>b.className=i===k?"main":"");
+q.forEach((it,i)=>{const d=document.createElement("div");d.className="card";d.innerHTML=`<b style="color:#b8892e">${i+1}.</b> ${it.t}<br>`;const f=document.createElement("span");f.className="f";
+const fin=(ok,b)=>{d.dataset.x=1;done++;if(ok){score++;b.classList.add("ok");f.textContent="✓ Správně"}else{b.classList.add("bad");f.textContent="✗ Správně: "+it.a}upd()};
+if(it.o){sh(it.o).forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{if(!d.dataset.x)fin(o===it.a,b)};d.appendChild(b)})}
+else{const inp=document.createElement("input");inp.setAttribute("aria-label","Odpověď");const b=document.createElement("button");b.textContent="Zkontrolovat";const go=()=>{if(d.dataset.x)return;inp.disabled=true;fin(inp.value.trim()===it.a,b)};b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};d.append(inp,b)}
+d.appendChild(f);$("qs").appendChild(d)});upd();scrollTo(0,0)}
+SETS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.n;b.onclick=()=>open(i);$("tabs").appendChild(b)});
+const END=new Date(2027,0,19,23,59);
+function enter(){if(new Date()>END){$("err").textContent="Platnost přístupu skončila 19. 1. 2027. · Доступ закінчився.";return}if($("code").value.trim().toUpperCase()===CODE){$("gate").classList.add("hide");$("app").classList.remove("hide");open(0)}else $("err").textContent="Kód nesouhlasí. · Код неправильний."}
+$("go").onclick=enter;$("code").onkeydown=e=>{if(e.key==="Enter")enter()};
+}
+</script></body></html>
